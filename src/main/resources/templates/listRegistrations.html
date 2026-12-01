@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
@@ -24,7 +23,7 @@
     <tbody>
     <tr th:each="registration : ${registrations}">
         <td th:text="${registration.id}"></td>
-        <td th:text="${registration.workshopTitle}"></td>
+        <td th:text="${registration.workshop.title}"></td>
         <td th:text="${registration.participantName}"></td>
         <td th:text="${registration.participantEmail}"></td>
         <td th:text="${registration.numberOfSeats}"></td>

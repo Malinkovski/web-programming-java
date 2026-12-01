@@ -12,3 +12,7 @@ public class Lab1Application {
         SpringApplication.run(Lab1Application.class, args);
     }
 }
+
+//JDBC URL	jdbc:h2:mem:workshops
+//UserName	sa
+//PSW

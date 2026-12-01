@@ -1,10 +1,8 @@
-
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <title>Workshop Registration</title>
-
 </head>
 
 <style type="text/css">
@@ -39,7 +37,6 @@
     <h1>Welcome to our Workshop Registration App</h1>
 </header>
 
-
 <main>
 
     <p class="error"
@@ -49,6 +46,10 @@
 
     <p>
         <a th:href="@{/workshops/workshop-form}">Add New Workshop</a>
+    </p>
+
+    <p>
+        <a th:href="@{/registrations}">Go to All Registrations</a>
     </p>
 
     <form th:action="@{/workshops}" method="GET">
@@ -62,6 +63,22 @@
                min="0" step="0.01" th:value="${param.maxPrice}">
 
         <input type="submit" value="Search">
+    </form>
+
+    <form th:action="@{/workshops}" method="GET">
+        <h2>Filter by instructor:</h2>
+
+        <select name="instructorId" required>
+            <option value="" disabled selected>Select instructor</option>
+            <option th:each="instructor : ${instructors}"
+                    th:value="${instructor.id}"
+                    th:text="${instructor.name + ' ' + instructor.surname}"
+                    th:selected="${param.instructorId != null and param.instructorId[0] == instructor.id.toString()}">
+            </option>
+        </select>
+
+        <input type="submit" value="Filter">
+        <a th:href="@{/workshops}">Show all workshops</a>
     </form>
 
     <h2>Manage Workshops</h2>
@@ -118,16 +135,8 @@
                 + ${workshop.capacity} + ' free seats, Instructor: '
                 + ${workshop.instructor.name} + ' '
                 + ${workshop.instructor.surname} + ', rating: '
-                + ${workshop.getAverageRating}">
+                + ${workshop.averageRating}">
             </span>
-
-            <br>
-            <!-- fix form in form (outside of form) -->
-            <form th:action="@{/workshops/rate/{id}(id=${workshop.id})}" method="POST" style="margin-top: 5px;">
-                <label>Rate:</label>
-                <input type="number" name="rating" min="1" max="5">
-                <button type="submit">Rate</button>
-            </form>
         </div>
 
         <h3>Enter your information:</h3>
@@ -147,6 +156,19 @@
         <input type="submit" value="Register">
 
     </form>
+
+    <h2>Rate Workshops</h2>
+
+    <div th:each="workshop : ${workshops}" class="workshop-option">
+        <span th:text="${workshop.title}"></span>
+
+        <form th:action="@{/workshops/rate/{id}(id=${workshop.id})}"
+              method="POST">
+            <label>Rate (1–5):</label>
+            <input type="number" name="rating" min="1" max="5" required>
+            <button type="submit">Rate</button>
+        </form>
+    </div>
 
 </main>
 

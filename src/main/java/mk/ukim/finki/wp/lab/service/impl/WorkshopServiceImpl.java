@@ -1,3 +1,4 @@
+
 package mk.ukim.finki.wp.lab.service.impl;
 
 import mk.ukim.finki.wp.lab.model.Instructor;
@@ -30,7 +31,12 @@ public class WorkshopServiceImpl implements WorkshopService {
 
     @Override
     public List<Workshop> search(String text, Double maxPrice) {
-        return workshopRepository.search(text, maxPrice);
+        return workshopRepository.findAll().stream()
+                .filter(workshop -> text == null || text.isBlank()
+                        || workshop.getTitle().toLowerCase().contains(text.toLowerCase())
+                        || workshop.getCategory().toLowerCase().contains(text.toLowerCase()))
+                .filter(workshop -> maxPrice == null || workshop.getPrice() <= maxPrice)
+                .toList();
     }
 
     @Override
@@ -47,13 +53,9 @@ public class WorkshopServiceImpl implements WorkshopService {
         Instructor instructor = instructorRepository.findById(instructorId)
                 .orElseThrow(() -> new IllegalArgumentException("Instructor not found"));
 
-        Long newId = workshopRepository.findAll().stream()
-                .mapToLong(Workshop::getId)
-                .max()
-                .orElse(0) + 1;
-
         Workshop workshop = new Workshop(
-                newId, title, category, price, capacity, instructor, new ArrayList<>()
+                null, title, category, price, capacity, instructor,
+                new ArrayList<>(), new ArrayList<>()
         );
 
         return workshopRepository.save(workshop);
@@ -71,16 +73,40 @@ public class WorkshopServiceImpl implements WorkshopService {
         Instructor instructor = instructorRepository.findById(instructorId)
                 .orElseThrow(() -> new IllegalArgumentException("Instructor not found"));
 
-        Workshop updatedWorkshop = new Workshop(
-                id, title, category, price, capacity, instructor, new ArrayList<>()
-        );
+        existingWorkshop.setTitle(title);
+        existingWorkshop.setCategory(category);
+        existingWorkshop.setPrice(price);
+        existingWorkshop.setCapacity(capacity);
+        existingWorkshop.setInstructor(instructor);
 
-        return workshopRepository.save(updatedWorkshop);
+        return workshopRepository.save(existingWorkshop);
     }
 
     @Override
     public void deleteById(Long id) {
         workshopRepository.deleteById(id);
+    }
+
+    @Override
+    public List<Workshop> findAllByInstructor(Long instructorId) {
+        return workshopRepository.findAllByInstructor_Id(instructorId);
+    }
+
+    @Override
+    public void addRating(Long workshopId, Integer rating) {
+        if (rating == null || rating < 1 || rating > 5) {
+            throw new IllegalArgumentException("Rating must be between 1 and 5");
+        }
+
+        Workshop workshop = workshopRepository.findById(workshopId)
+                .orElseThrow(() -> new IllegalArgumentException("Workshop not found"));
+
+        if (workshop.getRatings() == null) {
+            workshop.setRatings(new ArrayList<>());
+        }
+
+        workshop.getRatings().add(rating);
+        workshopRepository.save(workshop);
     }
 
     private void validateWorkshop(String title, String category,
