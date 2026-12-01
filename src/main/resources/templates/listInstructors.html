@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Instructors</title>
+</head>
+<body>
+
+<h1>All Instructors</h1>
+
+<!--
+    private String name;
+    private String surname;
+    private String email;
+    private String expertise;
+   -->
+
+<table border="1" cellpadding="10">
+    <thead>
+    <tr>
+        <th>Name</th>
+        <th>Surname</th>
+        <th>Email</th>
+        <th>Expertise</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="instructor : ${instructors}">
+        <td th:text="${instructor.id}"></td>
+        <td th:text="${instructor.name}"></td>
+        <td th:text="${instructor.surname}"></td>
+        <td th:text="${instructor.email}"></td>
+        <td th:text="${registration.expertise}"></td>
+
+    </tr>
+    </tbody>
+</table>
+<!--TODO: find all by with jpa
+
+-->
+<br>
+
+<a href="/">Back to Workshops</a>
+
+</body>
+</html>
+
+
+========================================
+3. InstructorServiceImpl.java
+========================================
+
+package mk.ukim.finki.wp.lab.service.impl;
+
+import mk.ukim.finki.wp.lab.model.Instructor;
+import mk.ukim.finki.wp.lab.repository.InstructorRepository;
+import mk.ukim.finki.wp.lab.service.InstructorService;
+import org.springframework.stereotype.Service;
+import java.util.List;
+
+@Service
+public class InstructorServiceImpl implements InstructorService {
+
+private final InstructorRepository instructorRepository;
+
+public InstructorServiceImpl(InstructorRepository instructorRepository) {
+this.instructorRepository = instructorRepository;
+}
+
+@Override
+public List findAll() {
+return instructorRepository.findAll();
+}
+
+@Override
+public List search(String text) {
+if (text == null || text.isBlank()) {
+return instructorRepository.findAll();
+}
+
+return instructorRepository
+.findAllByNameContainingIgnoreCaseOrSurnameContainingIgnoreCase(
+text, text
+);
+}
+}
+
+
+========================================
+4. InstructorController.java
+========================================
+
+package mk.ukim.finki.wp.lab.web.controller;
+
+import mk.ukim.finki.wp.lab.service.InstructorService;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
+@Controller
+@RequestMapping("/instructors")
+public class InstructorController {
+
+private final InstructorService instructorService;
+
+public InstructorController(InstructorService instructorService) {
+this.instructorService = instructorService;
+}
+
+@GetMapping
+public String listInstructors(
+@RequestParam(required = false) String search,
+Model model
+) {
+model.addAttribute("instructors", instructorService.search(search));
+model.addAttribute("search", search);
+
+return "listInstructors";
+}
+}
+
+
+========================================
+5. listInstructors.html
+========================================
+Instructors
+
+All Instructors
+Search by name or surname: type="text"
+id="search"
+name="search"
+th:value="${search}"
+placeholder="Enter name or surname"
+>SearchShow all
+Name	Surname	Email	Expertise

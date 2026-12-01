@@ -50,7 +50,7 @@ public class WorkshopServiceImpl implements WorkshopService {
 
         validateWorkshop(title, category, price, capacity);
 
-        Instructor instructor = instructorRepository.findById(instructorId)
+        Instructor instructor = findAllByNameOrSurname.findById(instructorId)
                 .orElseThrow(() -> new IllegalArgumentException("Instructor not found"));
 
         Workshop workshop = new Workshop(
